@@ -180,6 +180,16 @@ function shiftMonth(delta) {
   renderCalendar();
 }
 
+async function refreshApp() {
+  setStatus(el('settingsStatus'), 'Refreshing the app shell. Your saved rent details stay on this device.');
+  if ('serviceWorker' in navigator) {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations.map((registration) => registration.update().then(() => registration.unregister())));
+  }
+  const base = window.location.href.split('?')[0];
+  window.location.href = `${base}?v=2&refresh=${Date.now()}`;
+}
+
 function wireEvents() {
   el('saveSettings').addEventListener('click', saveSettings);
   el('addPayment').addEventListener('click', addRentPayment);
@@ -187,6 +197,7 @@ function wireEvents() {
   el('nextMonth').addEventListener('click', () => shiftMonth(1));
   el('copySummary').addEventListener('click', copySummary);
   el('resetApp').addEventListener('click', resetApp);
+  el('refreshApp').addEventListener('click', refreshApp);
   el('installButton').addEventListener('click', async () => {
     if (!deferredInstallPrompt) return;
     deferredInstallPrompt.prompt();

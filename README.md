@@ -12,6 +12,7 @@ A tiny local-first Progressive Web App for tracking rent paid-until dates.
 - Show a phone-friendly calendar: green days are paid, red days are not paid yet.
 - Save payment history in localStorage only.
 - Installable PWA shell with manifest and service worker.
+- Visible Update / refresh app button for future cached-phone updates.
 
 ## Local verification
 

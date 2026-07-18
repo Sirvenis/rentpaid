@@ -144,6 +144,7 @@
     button:hover { background: var(--blue-dark); }
     button.secondary { background: #e8eef8; color: #1f2a44; box-shadow: none; border: 1px solid var(--line); }
     button.danger { background: #fff1f2; color: #b91c1c; box-shadow: none; border: 1px solid #fecdd3; }
+    [hidden] { display: none !important; }
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
     .actions .full { grid-column: 1 / -1; }
@@ -252,6 +253,7 @@
       </div>
       <div class="actions">
         <button id="saveSettings" type="button">Save setup</button>
+        <button id="refreshApp" class="secondary" type="button">Update / refresh app</button>
         <button id="installButton" class="secondary" type="button" hidden>Install app</button>
       </div>
       <div id="settingsStatus" class="status" hidden></div>
@@ -301,7 +303,7 @@
     </section>
   </main>
 
-  <script src="./calculator.js?v=1"></script>
-  <script src="./app.js?v=1"></script>
+  <script src="./calculator.js?v=2"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>

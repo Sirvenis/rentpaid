@@ -1,9 +1,9 @@
-const CACHE_NAME = 'rentpaid-v1';
+const CACHE_NAME = 'rentpaid-v2';
 const APP_SHELL = [
   './',
-  './index.html',
-  './calculator.js?v=1',
-  './app.js?v=1',
+  './index.html?v=2',
+  './calculator.js?v=2',
+  './app.js?v=2',
   './manifest.webmanifest',
   './icon.svg',
 ];
