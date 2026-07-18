@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RentPaid icon">
+  <rect width="512" height="512" rx="112" fill="#2563eb"/>
+  <path d="M112 238 256 116l144 122v158a28 28 0 0 1-28 28H140a28 28 0 0 1-28-28V238Z" fill="#eff6ff"/>
+  <path d="M190 424V294h132v130" fill="#bfdbfe"/>
+  <path d="M151 260 256 171l105 89" fill="none" stroke="#1e3a8a" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="364" cy="154" r="64" fill="#16a34a"/>
+  <path d="m336 155 20 20 40-46" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

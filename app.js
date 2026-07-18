@@ -1,0 +1,217 @@
+const STORAGE_KEY = 'rentpaid-state-v1';
+
+const el = (id) => document.getElementById(id);
+const money = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' });
+const monthTitle = new Intl.DateTimeFormat('en-AU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+let deferredInstallPrompt = null;
+let state = loadState();
+let shownMonth = state.paidUntil ? calculator.parseDate(state.paidUntil) : new Date();
+
+function todayString() {
+  return calculator.toDateString(new Date());
+}
+
+function loadState() {
+  const defaults = {
+    rentAmount: '',
+    rentPeriod: 'weekly',
+    paidUntil: '',
+    payments: [],
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return { ...defaults, ...saved, payments: Array.isArray(saved.payments) ? saved.payments : [] };
+  } catch {
+    return defaults;
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function setStatus(node, text) {
+  node.textContent = text;
+  node.hidden = !text;
+}
+
+function hydrateForm() {
+  el('rentAmount').value = state.rentAmount || '';
+  el('rentPeriod').value = state.rentPeriod || 'weekly';
+  el('paidUntil').value = state.paidUntil || todayString();
+  el('paymentDate').value = todayString();
+}
+
+function renderHero() {
+  if (!state.paidUntil) {
+    el('paidUntilHeadline').textContent = 'Set your rent details';
+    el('paidUntilSubtext').textContent = 'Green days are covered. Red days still need rent paid.';
+    return;
+  }
+
+  const status = calculator.paidStatusForDate(todayString(), state.paidUntil);
+  el('paidUntilHeadline').textContent = `Paid until ${calculator.formatDateLong(state.paidUntil)}`;
+  el('paidUntilSubtext').textContent = status === 'paid'
+    ? 'Today is covered. Future red days show what still needs to be paid.'
+    : 'Rent is behind today. Add a payment to extend the green paid days.';
+}
+
+function renderCalendar() {
+  const year = shownMonth.getFullYear();
+  const month = shownMonth.getMonth() + 1;
+  el('calendarTitle').textContent = monthTitle.format(new Date(Date.UTC(year, month - 1, 1)));
+  const cells = calculator.calendarMonth({ year, month, paidUntil: state.paidUntil });
+  const today = todayString();
+  el('calendarGrid').innerHTML = cells.map((cell) => {
+    const classes = ['day', cell.status];
+    if (cell.date === today) classes.push('today');
+    const label = cell.date ? `${cell.date}: ${cell.status}` : '';
+    return `<div class="${classes.join(' ')}" aria-label="${label}">${cell.day || ''}</div>`;
+  }).join('');
+}
+
+function renderHistory() {
+  if (!state.payments.length) {
+    el('historyList').innerHTML = '<p class="muted">No payments saved yet.</p>';
+    return;
+  }
+
+  el('historyList').innerHTML = state.payments
+    .slice()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((payment) => `
+      <div class="history-item">
+        <strong>${money.format(Number(payment.amount))} paid on ${calculator.formatDateLong(payment.paymentDate)}</strong>
+        <small>${payment.daysAdded} day${payment.daysAdded === 1 ? '' : 's'} added — paid until ${calculator.formatDateLong(payment.newPaidUntil)}</small>
+      </div>
+    `).join('');
+}
+
+function render() {
+  renderHero();
+  renderCalendar();
+  renderHistory();
+}
+
+function saveSettings() {
+  state.rentAmount = el('rentAmount').value;
+  state.rentPeriod = el('rentPeriod').value;
+  state.paidUntil = el('paidUntil').value;
+  saveState();
+  shownMonth = calculator.parseDate(state.paidUntil || todayString());
+  setStatus(el('settingsStatus'), `Saved. Rent is ${money.format(Number(state.rentAmount || 0))} ${state.rentPeriod}, currently paid until ${state.paidUntil ? calculator.formatDateLong(state.paidUntil) : 'not set'}.`);
+  render();
+}
+
+function addRentPayment() {
+  const amount = Number(el('paymentAmount').value);
+  const rentAmount = Number(el('rentAmount').value || state.rentAmount);
+  const rentPeriod = el('rentPeriod').value || state.rentPeriod;
+  const paymentDate = el('paymentDate').value || todayString();
+
+  if (!amount || amount <= 0) {
+    setStatus(el('paymentStatus'), 'Enter a payment amount first.');
+    return;
+  }
+  if (!rentAmount || rentAmount <= 0) {
+    setStatus(el('paymentStatus'), 'Enter the rent amount first.');
+    return;
+  }
+
+  state.rentAmount = String(rentAmount);
+  state.rentPeriod = rentPeriod;
+  state.paidUntil = el('paidUntil').value || state.paidUntil || paymentDate;
+
+  const result = calculator.addPayment({
+    currentPaidUntil: state.paidUntil,
+    paymentDate,
+    amount,
+    rentAmount,
+    rentPeriod,
+  });
+
+  state.paidUntil = result.newPaidUntil;
+  state.payments.push({
+    id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    createdAt: new Date().toISOString(),
+    paymentDate,
+    amount,
+    rentAmount,
+    rentPeriod,
+    daysAdded: result.daysAdded,
+    previousPaidUntil: result.previousPaidUntil,
+    newPaidUntil: result.newPaidUntil,
+  });
+
+  el('paidUntil').value = state.paidUntil;
+  el('paymentAmount').value = '';
+  saveState();
+  shownMonth = calculator.parseDate(state.paidUntil);
+  setStatus(el('paymentStatus'), result.summary);
+  render();
+}
+
+async function copySummary() {
+  const text = state.paidUntil
+    ? `RentPaid summary: rent paid until ${calculator.formatDateLong(state.paidUntil)}. Saved payments: ${state.payments.length}.`
+    : 'RentPaid summary: rent details not set yet.';
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus(el('paymentStatus'), 'Summary copied.');
+  } catch {
+    setStatus(el('paymentStatus'), text);
+  }
+}
+
+function resetApp() {
+  if (!confirm('Reset RentPaid on this device? This clears saved rent details and payment history.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  shownMonth = new Date();
+  hydrateForm();
+  setStatus(el('settingsStatus'), 'Reset complete on this device.');
+  setStatus(el('paymentStatus'), '');
+  render();
+}
+
+function shiftMonth(delta) {
+  shownMonth = new Date(shownMonth.getFullYear(), shownMonth.getMonth() + delta, 1);
+  renderCalendar();
+}
+
+function wireEvents() {
+  el('saveSettings').addEventListener('click', saveSettings);
+  el('addPayment').addEventListener('click', addRentPayment);
+  el('prevMonth').addEventListener('click', () => shiftMonth(-1));
+  el('nextMonth').addEventListener('click', () => shiftMonth(1));
+  el('copySummary').addEventListener('click', copySummary);
+  el('resetApp').addEventListener('click', resetApp);
+  el('installButton').addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    el('installButton').hidden = true;
+  });
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    el('installButton').hidden = false;
+  });
+}
+
+async function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    await navigator.serviceWorker.register('./sw.js');
+  } catch (error) {
+    console.warn('Service worker registration failed', error);
+  }
+}
+
+hydrateForm();
+wireEvents();
+render();
+registerServiceWorker();
