@@ -15,6 +15,7 @@ A tiny local-first Progressive Web App for tracking rent paid-until dates.
 - Save payment history in localStorage only.
 - Installable PWA shell with manifest and service worker.
 - Visible Update / refresh app button for future cached-phone updates.
+- Soft Elias Silver Library card linking to at least four free novels, with one new free novel added every month.
 
 ## Local verification
 

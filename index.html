@@ -219,6 +219,36 @@
     .history-item strong { display: block; }
     .history-item small { color: var(--muted); }
 
+    .library-card {
+      background: linear-gradient(145deg, #101827, #1e293b);
+      color: #fff;
+      border: 0;
+    }
+
+    .library-card p { color: rgba(255,255,255,0.82); }
+    .library-card .muted { color: rgba(255,255,255,0.68); }
+
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      width: 100%;
+      border-radius: 15px;
+      padding: 12px 13px;
+      text-decoration: none;
+      font-weight: 850;
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.22);
+    }
+
+    .button-link.secondary {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: none;
+    }
+
     .muted { color: var(--muted); }
     .small { font-size: 0.88rem; }
 
@@ -326,9 +356,20 @@
         <button id="resetApp" type="button" class="danger">Reset app</button>
       </div>
     </section>
+
+    <section class="card library-card" aria-label="Elias Silver Library">
+      <h2>Free from Elias Silver Library</h2>
+      <p>RentPaid is free. Your rent details stay on this device.</p>
+      <p>You can also visit the Elias Silver Library, with at least four free novels available now and at least one new free novel added every month.</p>
+      <p class="muted small">Supporter options are available in the library if you want to help keep the free tools and stories going.</p>
+      <div class="actions">
+        <a class="button-link" href="https://library.wagecheckapp.com.au/" target="_blank" rel="noopener">Open free library</a>
+        <a class="button-link secondary" href="https://library.wagecheckapp.com.au/" target="_blank" rel="noopener">Read free novels</a>
+      </div>
+    </section>
   </main>
 
-  <script src="./calculator.js?v=3"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./calculator.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

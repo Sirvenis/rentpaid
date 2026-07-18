@@ -214,7 +214,7 @@ async function refreshApp() {
     await Promise.all(registrations.map((registration) => registration.update().then(() => registration.unregister())));
   }
   const base = window.location.href.split('?')[0];
-  window.location.href = `${base}?v=3&refresh=${Date.now()}`;
+  window.location.href = `${base}?v=4&refresh=${Date.now()}`;
 }
 
 function wireEvents() {
