@@ -159,6 +159,23 @@
       font-weight: 700;
     }
 
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-stat {
+      padding: 11px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .mini-stat span { display: block; color: rgba(255,255,255,0.78); font-size: 0.78rem; font-weight: 750; }
+    .mini-stat strong { display: block; color: #fff; margin-top: 3px; }
+
     .calendar-head, .calendar-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -226,9 +243,13 @@
     </header>
 
     <section class="card hero" aria-live="polite">
-      <p>Big answer</p>
+      <p>Where your rent stands today</p>
       <div class="big" id="paidUntilHeadline">Set your rent details</div>
       <p id="paidUntilSubtext">Green days are covered. Red days still need rent paid.</p>
+      <div class="mini-stats">
+        <div class="mini-stat"><span>Rent cycle</span><strong id="cycleText">Not set yet</strong></div>
+        <div class="mini-stat"><span>Next due</span><strong id="nextDueText">Not set yet</strong></div>
+      </div>
     </section>
 
     <section class="card">
@@ -246,7 +267,11 @@
             <option value="monthly">Monthly (30 days)</option>
           </select>
         </div>
-        <div class="full">
+        <div>
+          <label for="rentDueDate">Rent due date</label>
+          <input id="rentDueDate" type="date">
+        </div>
+        <div>
           <label for="paidUntil">Currently paid until</label>
           <input id="paidUntil" type="date">
         </div>
@@ -303,7 +328,7 @@
     </section>
   </main>
 
-  <script src="./calculator.js?v=2"></script>
-  <script src="./app.js?v=2"></script>
+  <script src="./calculator.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

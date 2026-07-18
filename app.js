@@ -16,6 +16,7 @@ function loadState() {
   const defaults = {
     rentAmount: '',
     rentPeriod: 'weekly',
+    rentDueDate: '',
     paidUntil: '',
     payments: [],
   };
@@ -39,6 +40,7 @@ function setStatus(node, text) {
 function hydrateForm() {
   el('rentAmount').value = state.rentAmount || '';
   el('rentPeriod').value = state.rentPeriod || 'weekly';
+  el('rentDueDate').value = state.rentDueDate || todayString();
   el('paidUntil').value = state.paidUntil || todayString();
   el('paymentDate').value = todayString();
 }
@@ -47,14 +49,26 @@ function renderHero() {
   if (!state.paidUntil) {
     el('paidUntilHeadline').textContent = 'Set your rent details';
     el('paidUntilSubtext').textContent = 'Green days are covered. Red days still need rent paid.';
+    el('cycleText').textContent = 'Not set yet';
+    el('nextDueText').textContent = 'Not set yet';
     return;
   }
 
-  const status = calculator.paidStatusForDate(todayString(), state.paidUntil);
+  const status = calculator.rentStatus({
+    today: todayString(),
+    paidUntil: state.paidUntil,
+    rentAmount: state.rentAmount,
+    rentPeriod: state.rentPeriod,
+    rentDueDate: state.rentDueDate,
+  });
   el('paidUntilHeadline').textContent = `Paid until ${calculator.formatDateLong(state.paidUntil)}`;
-  el('paidUntilSubtext').textContent = status === 'paid'
-    ? 'Today is covered. Future red days show what still needs to be paid.'
-    : 'Rent is behind today. Add a payment to extend the green paid days.';
+  el('paidUntilSubtext').textContent = status.approxCatchUpAmount > 0
+    ? `${status.message} Approx catch-up: ${money.format(status.approxCatchUpAmount)}.`
+    : status.message;
+  el('cycleText').textContent = state.rentDueDate
+    ? calculator.cycleLabel({ rentDueDate: state.rentDueDate, rentPeriod: state.rentPeriod })
+    : 'Due date not set';
+  el('nextDueText').textContent = status.nextDueDate ? calculator.formatDateLong(status.nextDueDate) : 'Not set yet';
 }
 
 function renderCalendar() {
@@ -97,10 +111,12 @@ function render() {
 function saveSettings() {
   state.rentAmount = el('rentAmount').value;
   state.rentPeriod = el('rentPeriod').value;
+  state.rentDueDate = el('rentDueDate').value;
   state.paidUntil = el('paidUntil').value;
   saveState();
   shownMonth = calculator.parseDate(state.paidUntil || todayString());
-  setStatus(el('settingsStatus'), `Saved. Rent is ${money.format(Number(state.rentAmount || 0))} ${state.rentPeriod}, currently paid until ${state.paidUntil ? calculator.formatDateLong(state.paidUntil) : 'not set'}.`);
+  const cycle = state.rentDueDate ? calculator.cycleLabel({ rentDueDate: state.rentDueDate, rentPeriod: state.rentPeriod }) : 'No due date set';
+  setStatus(el('settingsStatus'), `Saved. Rent is ${money.format(Number(state.rentAmount || 0))} ${state.rentPeriod}. ${cycle}. Paid until ${state.paidUntil ? calculator.formatDateLong(state.paidUntil) : 'not set'}.`);
   render();
 }
 
@@ -109,6 +125,7 @@ function addRentPayment() {
   const rentAmount = Number(el('rentAmount').value || state.rentAmount);
   const rentPeriod = el('rentPeriod').value || state.rentPeriod;
   const paymentDate = el('paymentDate').value || todayString();
+  const rentDueDate = el('rentDueDate').value || state.rentDueDate || paymentDate;
 
   if (!amount || amount <= 0) {
     setStatus(el('paymentStatus'), 'Enter a payment amount first.');
@@ -121,6 +138,7 @@ function addRentPayment() {
 
   state.rentAmount = String(rentAmount);
   state.rentPeriod = rentPeriod;
+  state.rentDueDate = rentDueDate;
   state.paidUntil = el('paidUntil').value || state.paidUntil || paymentDate;
 
   const result = calculator.addPayment({
@@ -139,12 +157,14 @@ function addRentPayment() {
     amount,
     rentAmount,
     rentPeriod,
+    rentDueDate,
     daysAdded: result.daysAdded,
     previousPaidUntil: result.previousPaidUntil,
     newPaidUntil: result.newPaidUntil,
   });
 
   el('paidUntil').value = state.paidUntil;
+  el('rentDueDate').value = state.rentDueDate;
   el('paymentAmount').value = '';
   saveState();
   shownMonth = calculator.parseDate(state.paidUntil);
@@ -153,8 +173,15 @@ function addRentPayment() {
 }
 
 async function copySummary() {
+  const status = state.paidUntil ? calculator.rentStatus({
+    today: todayString(),
+    paidUntil: state.paidUntil,
+    rentAmount: state.rentAmount,
+    rentPeriod: state.rentPeriod,
+    rentDueDate: state.rentDueDate,
+  }) : null;
   const text = state.paidUntil
-    ? `RentPaid summary: rent paid until ${calculator.formatDateLong(state.paidUntil)}. Saved payments: ${state.payments.length}.`
+    ? `RentPaid summary: rent paid until ${calculator.formatDateLong(state.paidUntil)}. ${status.message} Saved payments: ${state.payments.length}.`
     : 'RentPaid summary: rent details not set yet.';
   try {
     await navigator.clipboard.writeText(text);
@@ -187,7 +214,7 @@ async function refreshApp() {
     await Promise.all(registrations.map((registration) => registration.update().then(() => registration.unregister())));
   }
   const base = window.location.href.split('?')[0];
-  window.location.href = `${base}?v=2&refresh=${Date.now()}`;
+  window.location.href = `${base}?v=3&refresh=${Date.now()}`;
 }
 
 function wireEvents() {

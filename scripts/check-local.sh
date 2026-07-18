@@ -20,9 +20,9 @@ manifest = json.loads((root / 'manifest.webmanifest').read_text())
 assert manifest['name'] == 'RentPaid'
 assert manifest['display'] == 'standalone'
 html = (root / 'index.html').read_text()
-for marker in ['RentPaid', 'manifest.webmanifest', 'calculator.js?v=2', 'app.js?v=2', 'Green days are covered', 'Update / refresh app']:
+for marker in ['RentPaid', 'manifest.webmanifest', 'calculator.js?v=3', 'app.js?v=3', 'Green days are covered', 'Update / refresh app', 'Rent due date', 'Where your rent stands today']:
     assert marker in html, f'missing marker: {marker}'
 sw = (root / 'sw.js').read_text()
-assert 'rentpaid-v2' in sw
+assert 'rentpaid-v3' in sw
 print('PASS local RentPaid checks')
 PY

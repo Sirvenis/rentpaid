@@ -2,7 +2,7 @@
   "name": "RentPaid",
   "short_name": "RentPaid",
   "description": "Private rent paid-until calendar for your phone.",
-  "start_url": "./index.html?v=2",
+  "start_url": "./index.html?v=3",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

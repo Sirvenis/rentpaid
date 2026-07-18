@@ -5,7 +5,9 @@ A tiny local-first Progressive Web App for tracking rent paid-until dates.
 ## MVP
 
 - Set rent amount and period: weekly, fortnightly, or monthly/30-day.
-- Save the date rent is currently paid until.
+- Save the rent due date and the date rent is currently paid until.
+- Show rent-cycle wording, e.g. “Rent is due every Friday”.
+- Show next rent due date and ahead/today/behind status with approximate catch-up amount.
 - Add a payment amount and payment date.
 - Calculate how many rent days the payment covers.
 - Extend the paid-until date.
